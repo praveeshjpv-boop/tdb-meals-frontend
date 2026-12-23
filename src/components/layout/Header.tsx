@@ -3,7 +3,7 @@ import { UtensilsCrossed } from 'lucide-react';
 
 export function Header() {
   const linkBase =
-    'inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap';
+    'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors whitespace-nowrap';
 
   return (
     <header className="sticky top-0 z-30 border-b border-sandalwood-200 bg-surface/95 backdrop-blur-sm">
@@ -25,7 +25,7 @@ export function Header() {
           </span>
         </NavLink>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
+        <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1.5">
           <NavLink
             to="/"
             end

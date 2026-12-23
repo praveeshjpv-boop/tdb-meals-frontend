@@ -212,7 +212,7 @@ export function OrderPage() {
               Available Meals
             </h2>
             {!mealsLoading && !mealsError && meals.length > 0 && (
-              <p className="text-xs font-medium text-ink-600">
+              <p aria-live="polite" className="text-xs font-medium text-ink-600">
                 Showing {filteredMeals.length} of {meals.length} meal options
               </p>
             )}
