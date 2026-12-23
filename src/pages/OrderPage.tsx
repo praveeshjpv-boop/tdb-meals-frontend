@@ -232,7 +232,7 @@ export function OrderPage() {
         </section>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
-          <CartSummary />
+          <CartSummary disabled={isSubmitting} />
           <OrderForm
             key={formResetKey}
             diningHalls={diningHalls}
