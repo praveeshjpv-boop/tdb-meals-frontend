@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
-import { Alert, Input, Spinner } from '../components/ui';
+import { Alert, Button, Input, Modal, Spinner } from '../components/ui';
+import { useCart } from '../features/cart/CartContext';
+import { CartSummary } from '../features/cart/CartSummary';
+import { OrderForm } from '../features/cart/OrderForm';
+import { useDiningHalls } from '../features/cart/useDiningHalls';
 import { CentreSelector } from '../features/meals/CentreSelector';
 import { MealsList } from '../features/meals/MealsList';
 import { useCentres } from '../features/meals/useCentres';
@@ -9,18 +13,31 @@ import { useMeals } from '../features/meals/useMeals';
 export function OrderPage() {
   const { centres, isLoading: centresLoading, error: centresError, retry: retryCentres } =
     useCentres();
+  const { items: cartItems, cartCentreId, addItem, clearCart, getItemQuantity } = useCart();
+
   const [selectedCentreId, setSelectedCentreId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [pendingCentreId, setPendingCentreId] = useState<string | null>(null);
 
   useEffect(() => {
-    const firstCentre = centres[0];
-    if (!selectedCentreId && firstCentre) {
-      setSelectedCentreId(firstCentre.id);
+    if (selectedCentreId || centres.length === 0) return;
+    const savedCentre = cartCentreId
+      ? centres.find((centre) => centre.id === cartCentreId)
+      : undefined;
+    const initialCentre = savedCentre ?? centres[0];
+    if (initialCentre) {
+      setSelectedCentreId(initialCentre.id);
     }
-  }, [centres, selectedCentreId]);
+  }, [centres, cartCentreId, selectedCentreId]);
 
   const { meals, isLoading: mealsLoading, error: mealsError, retry: retryMeals } =
     useMeals(selectedCentreId);
+  const {
+    diningHalls,
+    isLoading: hallsLoading,
+    error: hallsError,
+    retry: retryHalls,
+  } = useDiningHalls(selectedCentreId);
 
   const selectedCentre = centres.find((centre) => centre.id === selectedCentreId);
 
@@ -29,6 +46,27 @@ export function OrderPage() {
     if (!trimmed) return meals;
     return meals.filter((meal) => meal.name.toLowerCase().includes(trimmed));
   }, [meals, searchQuery]);
+
+  const handleCentreChange = (nextCentreId: string) => {
+    if (nextCentreId === selectedCentreId) return;
+    if (cartItems.length > 0) {
+      setPendingCentreId(nextCentreId);
+      return;
+    }
+    setSelectedCentreId(nextCentreId);
+    setSearchQuery('');
+  };
+
+  const confirmCentreSwitch = () => {
+    if (!pendingCentreId) return;
+    clearCart();
+    setSelectedCentreId(pendingCentreId);
+    setSearchQuery('');
+    setPendingCentreId(null);
+  };
+
+  const pendingCentreName =
+    centres.find((centre) => centre.id === pendingCentreId)?.name ?? 'the selected centre';
 
   return (
     <div className="space-y-6">
@@ -41,8 +79,8 @@ export function OrderPage() {
             Meal Coupon Pre-Order
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-600">
-            Select your pilgrim centre to view daily vegetarian meal offerings prepared at
-            Travancore Devaswom Board Annadana halls.
+            Select your pilgrim centre to browse vegetarian meals, build your cart, and
+            pre-order coupons for Travancore Devaswom Board Annadana halls.
           </p>
         </div>
 
@@ -64,10 +102,7 @@ export function OrderPage() {
             <CentreSelector
               centres={centres}
               selectedCentreId={selectedCentreId}
-              onChange={(centreId) => {
-                setSelectedCentreId(centreId);
-                setSearchQuery('');
-              }}
+              onChange={handleCentreChange}
             />
 
             <div className="relative">
@@ -108,28 +143,66 @@ export function OrderPage() {
         )}
       </section>
 
-      <section aria-labelledby="meals-heading" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="meals-heading" className="font-display text-xl font-bold text-ink-900">
-            Available Meals
-          </h2>
-          {!mealsLoading && !mealsError && meals.length > 0 && (
-            <p className="text-xs font-medium text-ink-600">
-              Showing {filteredMeals.length} of {meals.length} meal options
-            </p>
-          )}
-        </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <section aria-labelledby="meals-heading" className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="meals-heading" className="font-display text-xl font-bold text-ink-900">
+              Available Meals
+            </h2>
+            {!mealsLoading && !mealsError && meals.length > 0 && (
+              <p className="text-xs font-medium text-ink-600">
+                Showing {filteredMeals.length} of {meals.length} meal options
+              </p>
+            )}
+          </div>
 
-        <MealsList
-          meals={filteredMeals}
-          totalCount={meals.length}
-          searchQuery={searchQuery}
-          isLoading={centresLoading || mealsLoading}
-          error={mealsError}
-          onRetry={retryMeals}
-          onClearSearch={() => setSearchQuery('')}
-        />
-      </section>
+          <MealsList
+            meals={filteredMeals}
+            totalCount={meals.length}
+            searchQuery={searchQuery}
+            isLoading={centresLoading || mealsLoading}
+            error={mealsError}
+            onRetry={retryMeals}
+            onClearSearch={() => setSearchQuery('')}
+            onAddToCart={addItem}
+            getItemQuantity={getItemQuantity}
+          />
+        </section>
+
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          <CartSummary />
+          <OrderForm
+            diningHalls={diningHalls}
+            hallsLoading={hallsLoading}
+            hallsError={hallsError}
+            onRetryHalls={retryHalls}
+            hasCartItems={cartItems.length > 0}
+          />
+        </aside>
+      </div>
+
+      <Modal
+        isOpen={Boolean(pendingCentreId)}
+        onClose={() => setPendingCentreId(null)}
+        title="Switch pilgrim centre?"
+        description="Meals and dining halls are tied to a single pilgrim centre per order."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPendingCentreId(null)}>
+              Keep current cart
+            </Button>
+            <Button variant="danger" onClick={confirmCentreSwitch}>
+              Clear cart &amp; switch
+            </Button>
+          </>
+        }
+      >
+        <p>
+          Switching to <strong>{pendingCentreName}</strong> will clear the{' '}
+          <strong>{cartItems.length}</strong> meal item{cartItems.length === 1 ? '' : 's'}{' '}
+          currently in your cart.
+        </p>
+      </Modal>
     </div>
   );
 }

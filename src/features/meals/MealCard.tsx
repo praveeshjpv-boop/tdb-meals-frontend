@@ -5,10 +5,11 @@ import { formatInr } from '../../utils/currency';
 
 interface MealCardProps {
   meal: Meal;
+  quantityInCart?: number;
   onAddToCart?: (meal: Meal) => void;
 }
 
-export function MealCard({ meal, onAddToCart }: MealCardProps) {
+export function MealCard({ meal, quantityInCart = 0, onAddToCart }: MealCardProps) {
   const isAvailable = meal.active;
 
   return (
@@ -22,7 +23,11 @@ export function MealCard({ meal, onAddToCart }: MealCardProps) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant={isAvailable ? 'gold' : 'muted'}>{meal.category}</Badge>
-          {!isAvailable && <Badge variant="muted">Unavailable</Badge>}
+          {!isAvailable ? (
+            <Badge variant="muted">Unavailable</Badge>
+          ) : quantityInCart > 0 ? (
+            <Badge variant="maroon">{quantityInCart} in cart</Badge>
+          ) : null}
         </div>
 
         <div className="space-y-1.5">
