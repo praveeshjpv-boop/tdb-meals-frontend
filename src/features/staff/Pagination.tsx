@@ -32,7 +32,7 @@ export function Pagination({
         <span className="font-semibold text-ink-900">{totalItems}</span> orders
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <Button
           variant="outline"
           size="sm"
