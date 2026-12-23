@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
 import { Alert, Input, Spinner } from '../components/ui';
 import { CentreSelector } from '../features/meals/CentreSelector';
@@ -23,6 +23,12 @@ export function OrderPage() {
     useMeals(selectedCentreId);
 
   const selectedCentre = centres.find((centre) => centre.id === selectedCentreId);
+
+  const filteredMeals = useMemo(() => {
+    const trimmed = searchQuery.trim().toLowerCase();
+    if (!trimmed) return meals;
+    return meals.filter((meal) => meal.name.toLowerCase().includes(trimmed));
+  }, [meals, searchQuery]);
 
   return (
     <div className="space-y-6">
@@ -109,19 +115,14 @@ export function OrderPage() {
           </h2>
           {!mealsLoading && !mealsError && meals.length > 0 && (
             <p className="text-xs font-medium text-ink-600">
-              Showing{' '}
-              {
-                meals.filter((meal) =>
-                  meal.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
-                ).length
-              }{' '}
-              of {meals.length} meal options
+              Showing {filteredMeals.length} of {meals.length} meal options
             </p>
           )}
         </div>
 
         <MealsList
-          meals={meals}
+          meals={filteredMeals}
+          totalCount={meals.length}
           searchQuery={searchQuery}
           isLoading={centresLoading || mealsLoading}
           error={mealsError}

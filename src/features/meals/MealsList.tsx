@@ -6,6 +6,7 @@ import { MealsSkeleton } from './MealsSkeleton';
 
 interface MealsListProps {
   meals: Meal[];
+  totalCount: number;
   searchQuery: string;
   isLoading: boolean;
   error: string | null;
@@ -16,6 +17,7 @@ interface MealsListProps {
 
 export function MealsList({
   meals,
+  totalCount,
   searchQuery,
   isLoading,
   error,
@@ -38,12 +40,7 @@ export function MealsList({
     );
   }
 
-  const trimmedQuery = searchQuery.trim().toLowerCase();
-  const filteredMeals = trimmedQuery
-    ? meals.filter((meal) => meal.name.toLowerCase().includes(trimmedQuery))
-    : meals;
-
-  if (meals.length === 0) {
+  if (totalCount === 0) {
     return (
       <div className="rounded-2xl border border-sandalwood-200 bg-surface p-8 text-center">
         <Utensils className="mx-auto h-8 w-8 text-gold-700" aria-hidden="true" />
@@ -57,7 +54,7 @@ export function MealsList({
     );
   }
 
-  if (filteredMeals.length === 0) {
+  if (meals.length === 0) {
     return (
       <div className="rounded-2xl border border-sandalwood-200 bg-surface p-8 text-center">
         <Utensils className="mx-auto h-8 w-8 text-gold-700" aria-hidden="true" />
@@ -78,7 +75,7 @@ export function MealsList({
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {filteredMeals.map((meal) => (
+      {meals.map((meal) => (
         <MealCard key={meal.id} meal={meal} onAddToCart={onAddToCart} />
       ))}
     </div>
