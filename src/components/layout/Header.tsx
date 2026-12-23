@@ -1,0 +1,59 @@
+import { NavLink } from 'react-router-dom';
+import { UtensilsCrossed } from 'lucide-react';
+
+export function Header() {
+  const linkBase =
+    'inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap';
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-sandalwood-200 bg-surface/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <NavLink
+          to="/"
+          className="flex min-w-0 items-center gap-2.5 text-ink-900 hover:opacity-90"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold-200 bg-maroon-700 text-gold-50 shadow-sm">
+            <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-display text-base font-bold leading-tight text-maroon-800 sm:text-lg">
+              TDB Meals
+            </span>
+            <span className="block truncate text-[11px] font-medium uppercase tracking-wider text-gold-700">
+              Travancore Devaswom Board
+            </span>
+          </span>
+        </NavLink>
+
+        <nav aria-label="Primary navigation" className="flex items-center gap-1.5">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `${linkBase} ${
+                isActive
+                  ? 'bg-maroon-700 text-surface'
+                  : 'text-ink-700 hover:bg-sandalwood-100 hover:text-maroon-800'
+              }`
+            }
+          >
+            Order Meals
+          </NavLink>
+          <NavLink
+            to="/staff/orders"
+            className={({ isActive }) =>
+              `${linkBase} ${
+                isActive
+                  ? 'bg-maroon-700 text-surface'
+                  : 'text-ink-700 hover:bg-sandalwood-100 hover:text-maroon-800'
+              }`
+            }
+          >
+            Staff Orders
+          </NavLink>
+        </nav>
+      </div>
+      <div className="temple-divider" aria-hidden="true" />
+    </header>
+  );
+}

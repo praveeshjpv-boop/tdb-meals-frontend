@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-cream-50 text-ink-900 font-sans;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-ink-900;
+  }
+
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-maroon-700;
+  }
+}
+
+.temple-divider {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    #b8862b 20%,
+    #b8862b 80%,
+    transparent
+  );
+  height: 1px;
+  opacity: 0.45;
+}
