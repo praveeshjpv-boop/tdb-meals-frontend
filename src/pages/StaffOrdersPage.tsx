@@ -7,7 +7,6 @@ import { OrdersFilters } from '../features/staff/OrdersFilters';
 import { OrdersList } from '../features/staff/OrdersList';
 import { Pagination } from '../features/staff/Pagination';
 import { useStaffOrders } from '../features/staff/useStaffOrders';
-import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import type { Order, OrderStatus } from '../types';
 
 const PAGE_SIZE = 10;
@@ -31,7 +30,6 @@ export function StaffOrdersPage() {
   const page = parsePageParam(searchParams.get('page'));
 
   const [phoneInput, setPhoneInput] = useState(phoneParam);
-  const debouncedPhone = useDebouncedValue(phoneInput, 300);
 
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -77,16 +75,19 @@ export function StaffOrdersPage() {
     [setSearchParams],
   );
 
-  // Sync debounced phone input to URL (resetting to page 1)
-  useEffect(() => {
-    if (debouncedPhone === phoneParam) return;
-    updateParams({ phone: debouncedPhone, page: 1 });
-  }, [debouncedPhone, phoneParam, updateParams]);
-
   // Keep input synced when URL changes externally (e.g., reset button or back navigation)
   useEffect(() => {
     setPhoneInput(phoneParam);
   }, [phoneParam]);
+
+  // Debounce user typing into URL params without letting stale values overwrite URL resets
+  useEffect(() => {
+    if (phoneInput === phoneParam) return;
+    const timerId = setTimeout(() => {
+      updateParams({ phone: phoneInput, page: 1 });
+    }, 300);
+    return () => clearTimeout(timerId);
+  }, [phoneInput, phoneParam, updateParams]);
 
   const { data, isLoading, error, retry, cancelOrderInPlace } = useStaffOrders({
     date: date || undefined,
