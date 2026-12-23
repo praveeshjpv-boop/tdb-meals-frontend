@@ -7,6 +7,7 @@ export const en: TranslationSchema = {
     boardName: 'Travancore Devaswom Board',
     navOrderMeals: 'Order Meals',
     navStaffOrders: 'Staff Orders',
+    primaryNavAria: 'Primary navigation',
     languageLabel: 'Language',
     footerLine: 'Travancore Devaswom Board — Pure Vegetarian Meal Coupon Portal',
     footerTimings: 'All timings shown in IST (Asia/Kolkata).',

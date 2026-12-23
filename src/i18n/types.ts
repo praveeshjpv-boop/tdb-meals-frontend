@@ -25,6 +25,7 @@ export interface TranslationSchema {
     boardName: string;
     navOrderMeals: string;
     navStaffOrders: string;
+    primaryNavAria: string;
     languageLabel: string;
     footerLine: string;
     footerTimings: string;

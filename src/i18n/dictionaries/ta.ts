@@ -7,6 +7,7 @@ export const ta: TranslationSchema = {
     boardName: 'திருவிதாங்கூர் தேவஸ்தான வாரியம்',
     navOrderMeals: 'உணவு முன்பதிவு',
     navStaffOrders: 'பணியாளர் ஆர்டர்கள்',
+    primaryNavAria: 'முதன்மை வழிசெலுத்தல்',
     languageLabel: 'மொழி',
     footerLine: 'திருவிதாங்கூர் தேவஸ்தான வாரியம் — தூய சைவ உணவு கூப்பன் தளம்',
     footerTimings: 'அனைத்து நேரங்களும் IST (Asia/Kolkata) அடிப்படையில் உள்ளன.',

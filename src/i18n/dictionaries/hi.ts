@@ -7,6 +7,7 @@ export const hi: TranslationSchema = {
     boardName: 'त्रावणकोर देवस्वोम बोर्ड',
     navOrderMeals: 'भोजन ऑर्डर करें',
     navStaffOrders: 'स्टाफ ऑर्डर',
+    primaryNavAria: 'मुख्य नेविगेशन',
     languageLabel: 'भाषा',
     footerLine: 'त्रावणकोर देवस्वोम बोर्ड — शुद्ध शाकाहारी भोजन कूपन पोर्टल',
     footerTimings: 'सभी समय IST (Asia/Kolkata) में दर्शाए गए हैं।',

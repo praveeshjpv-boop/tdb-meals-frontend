@@ -7,6 +7,7 @@ export const ml: TranslationSchema = {
     boardName: 'തിരുവിതാംകൂർ ദേവസ്വം ബോർഡ്',
     navOrderMeals: 'ഭക്ഷണം ഓർഡർ ചെയ്യുക',
     navStaffOrders: 'സ്റ്റാഫ് ഓർഡറുകൾ',
+    primaryNavAria: 'പ്രധാന നാവിഗേഷൻ',
     languageLabel: 'ഭാഷ',
     footerLine: 'തിരുവിതാംകൂർ ദേവസ്വം ബോർഡ് — ശുദ്ധ സസ്യാഹാര കൂപ്പൺ പോർട്ടൽ',
     footerTimings: 'എല്ലാ സമയങ്ങളും IST (Asia/Kolkata) പ്രകാരമാണ്.',

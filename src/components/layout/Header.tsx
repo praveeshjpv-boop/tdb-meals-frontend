@@ -29,7 +29,7 @@ export function Header() {
         </NavLink>
 
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1.5">
+          <nav aria-label={t.common.primaryNavAria} className="flex flex-wrap items-center gap-1.5">
             <NavLink
               to="/"
               end
