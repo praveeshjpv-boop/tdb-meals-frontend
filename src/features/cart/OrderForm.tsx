@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Alert, Button, Input, Select, Spinner } from '../../components/ui';
+import { Alert, Button, Input, Select } from '../../components/ui';
 import type { DiningHall } from '../../types';
 import { getTodayIst } from '../../utils/date';
 import {
@@ -136,8 +136,6 @@ export function OrderForm({
             message={hallsError}
             onRetry={onRetryHalls}
           />
-        ) : hallsLoading && diningHalls.length === 0 ? (
-          <Spinner label="Loading dining halls…" size="sm" />
         ) : (
           <Select
             id="dining-hall"
@@ -146,9 +144,12 @@ export function OrderForm({
             value={values.diningHallId}
             onChange={(event) => updateField('diningHallId', event.target.value)}
             error={errors.diningHallId}
+            aria-busy={hallsLoading}
             disabled={isSubmitting || hallsLoading || diningHalls.length === 0}
           >
-            {diningHalls.length === 0 ? (
+            {hallsLoading && diningHalls.length === 0 ? (
+              <option value="">Loading dining halls…</option>
+            ) : diningHalls.length === 0 ? (
               <option value="">No dining halls available</option>
             ) : (
               diningHalls.map((hall) => (
