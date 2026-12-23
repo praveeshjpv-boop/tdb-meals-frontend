@@ -6,6 +6,7 @@ import { resetMockApiConfig, resetMockDb } from '../api/mockApi';
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  document.documentElement.lang = 'en';
   resetMockApiConfig();
   resetMockDb();
 });

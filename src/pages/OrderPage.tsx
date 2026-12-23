@@ -11,10 +11,12 @@ import { CentreSelector } from '../features/meals/CentreSelector';
 import { MealsList } from '../features/meals/MealsList';
 import { useCentres } from '../features/meals/useCentres';
 import { useMeals } from '../features/meals/useMeals';
+import { formatTemplate, useLanguage } from '../i18n';
 import type { Order } from '../types';
 import type { OrderFormValues } from '../utils/validation';
 
 export function OrderPage() {
+  const { t } = useLanguage();
   const { centres, isLoading: centresLoading, error: centresError, retry: retryCentres } =
     useCentres();
   const { items: cartItems, cartCentreId, addItem, clearCart, getItemQuantity } = useCart();
@@ -103,7 +105,7 @@ export function OrderPage() {
       setSubmitError(
         err instanceof Error
           ? err.message
-          : 'Could not confirm your order. Please try again.',
+          : t.orderForm.submitErrorTitle,
       );
     } finally {
       submittingRef.current = false;
@@ -118,7 +120,7 @@ export function OrderPage() {
   };
 
   const pendingCentreName =
-    centres.find((centre) => centre.id === pendingCentreId)?.name ?? 'the selected centre';
+    centres.find((centre) => centre.id === pendingCentreId)?.name ?? '';
 
   if (confirmedOrder) {
     return (
@@ -134,14 +136,13 @@ export function OrderPage() {
       <section className="rounded-2xl border border-sandalwood-200 bg-surface p-5 shadow-card sm:p-6">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-gold-700">
-            Pure Sattvic Vegetarian Meals
+            {t.orderPage.eyebrow}
           </p>
           <h1 className="font-display text-2xl font-bold leading-tight text-ink-900 sm:text-3xl">
-            Meal Coupon Pre-Order
+            {t.orderPage.title}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-600">
-            Select your pilgrim centre to browse vegetarian meals, build your cart, and
-            pre-order coupons for Travancore Devaswom Board Annadana halls.
+            {t.orderPage.subtitle}
           </p>
         </div>
 
@@ -149,14 +150,14 @@ export function OrderPage() {
           <div className="mt-5">
             <Alert
               variant="error"
-              title="Could not load pilgrim centres"
+              title={t.orderPage.centresErrorTitle}
               message={centresError}
               onRetry={retryCentres}
             />
           </div>
         ) : centresLoading && centres.length === 0 ? (
           <div className="mt-5">
-            <Spinner label="Loading pilgrim centres…" />
+            <Spinner label={t.orderPage.loadingCentres} />
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -167,31 +168,27 @@ export function OrderPage() {
               disabled={isSubmitting}
             />
 
-            <div className="relative">
-              <Input
-                id="meal-search"
-                label="Search Meals"
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="e.g., Veg Lunch Thali, Breakfast"
-                className="pl-10 pr-10"
-              />
-              <Search
-                className="pointer-events-none absolute left-3 top-[40px] h-4 w-4 text-ink-500"
-                aria-hidden="true"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear meal search"
-                  className="absolute right-1.5 top-[31px] inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-500 hover:bg-sandalwood-100 hover:text-ink-900"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
+            <Input
+              id="meal-search"
+              label={t.orderPage.searchLabel}
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={t.orderPage.searchPlaceholder}
+              leftAdornment={<Search className="h-4 w-4" aria-hidden="true" />}
+              rightAdornment={
+                searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label={t.orderPage.clearSearchAria}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-500 hover:bg-sandalwood-100 hover:text-ink-900"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : undefined
+              }
+            />
           </div>
         )}
 
@@ -209,11 +206,14 @@ export function OrderPage() {
         <section aria-labelledby="meals-heading" className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="meals-heading" className="font-display text-xl font-bold text-ink-900">
-              Available Meals
+              {t.orderPage.mealsHeading}
             </h2>
             {!mealsLoading && !mealsError && meals.length > 0 && (
               <p aria-live="polite" className="text-xs font-medium text-ink-600">
-                Showing {filteredMeals.length} of {meals.length} meal options
+                {formatTemplate(t.orderPage.showingMeals, {
+                  shown: filteredMeals.length,
+                  total: meals.length,
+                })}
               </p>
             )}
           </div>
@@ -250,23 +250,26 @@ export function OrderPage() {
       <Modal
         isOpen={Boolean(pendingCentreId)}
         onClose={() => setPendingCentreId(null)}
-        title="Switch pilgrim centre?"
-        description="Meals and dining halls are tied to a single pilgrim centre per order."
+        title={t.orderPage.switchTitle}
+        description={t.orderPage.switchDescription}
         footer={
           <>
             <Button variant="outline" onClick={() => setPendingCentreId(null)}>
-              Keep current cart
+              {t.orderPage.keepCart}
             </Button>
             <Button variant="danger" onClick={confirmCentreSwitch}>
-              Clear cart &amp; switch
+              {t.orderPage.clearAndSwitch}
             </Button>
           </>
         }
       >
         <p>
-          Switching to <strong>{pendingCentreName}</strong> will clear the{' '}
-          <strong>{cartItems.length}</strong> meal item{cartItems.length === 1 ? '' : 's'}{' '}
-          currently in your cart.
+          {formatTemplate(
+            cartItems.length === 1
+              ? t.orderPage.switchBodySingle
+              : t.orderPage.switchBodyPlural,
+            { centre: pendingCentreName, count: cartItems.length },
+          )}
         </p>
       </Modal>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useLanguage } from '../../i18n';
 
 interface ModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export function Modal({
   children,
   footer,
 }: ModalProps) {
+  const { t } = useLanguage();
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -120,7 +122,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t.common.closeDialog}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-600 transition-colors hover:bg-sandalwood-100 hover:text-ink-900"
           >
             <X className="h-5 w-5" aria-hidden="true" />

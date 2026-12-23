@@ -1,5 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui';
+import { formatTemplate, useLanguage } from '../../i18n';
 import { formatInr } from '../../utils/currency';
 import { useCart } from './CartContext';
 
@@ -8,19 +9,27 @@ interface CartSummaryProps {
 }
 
 export function CartSummary({ disabled = false }: CartSummaryProps) {
-  const { items, totalItems, totalAmountInr, incrementItem, decrementItem, removeItem, clearCart } =
-    useCart();
+  const { t } = useLanguage();
+  const {
+    items,
+    totalItems,
+    totalAmountInr,
+    incrementItem,
+    decrementItem,
+    removeItem,
+    clearCart,
+  } = useCart();
 
   return (
     <section
       aria-labelledby="cart-heading"
       className="rounded-2xl border border-sandalwood-200 bg-surface p-5 shadow-card"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-sandalwood-200 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sandalwood-200 pb-3">
         <div className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5 text-maroon-700" aria-hidden="true" />
+          <ShoppingBag className="h-5 w-5 shrink-0 text-maroon-700" aria-hidden="true" />
           <h2 id="cart-heading" className="font-display text-lg font-bold text-ink-900">
-            Meal Cart
+            {t.cart.heading}
           </h2>
           {totalItems > 0 && (
             <span className="inline-flex min-w-[24px] items-center justify-center rounded-full bg-maroon-700 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface">
@@ -35,15 +44,15 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
             onClick={clearCart}
             className="text-xs font-semibold text-kumkum-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Clear all
+            {t.cart.clearAll}
           </button>
         )}
       </div>
 
       {items.length === 0 ? (
         <div className="py-6 text-center text-sm text-ink-600">
-          <p>Your cart is empty.</p>
-          <p className="mt-1 text-xs">Add vegetarian meal coupons from the list to begin.</p>
+          <p>{t.cart.emptyTitle}</p>
+          <p className="mt-1 text-xs">{t.cart.emptySubtitle}</p>
         </div>
       ) : (
         <div className="mt-4 space-y-4">
@@ -54,7 +63,9 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug text-ink-900">{item.name}</p>
                     <p className="text-xs tabular-nums text-ink-600">
-                      {formatInr(item.priceInr)} each
+                      {formatTemplate(t.cart.eachLabel, {
+                        price: formatInr(item.priceInr),
+                      })}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-bold tabular-nums text-maroon-800">
@@ -62,20 +73,24 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1 rounded-lg border border-sandalwood-300 bg-cream-50 p-0.5">
                     <Button
                       variant="ghost"
                       size="sm"
                       disabled={disabled}
                       onClick={() => decrementItem(item.mealId)}
-                      aria-label={`Decrease quantity of ${item.name}`}
+                      aria-label={formatTemplate(t.cart.decreaseQtyAria, {
+                        name: item.name,
+                      })}
                       className="h-11 w-11 min-h-[44px] px-0 text-ink-900 hover:bg-sandalwood-100"
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     <span
-                      aria-label={`${item.name} quantity`}
+                      aria-label={formatTemplate(t.cart.quantityAria, {
+                        name: item.name,
+                      })}
                       className="min-w-[28px] text-center text-sm font-semibold tabular-nums text-ink-900"
                     >
                       {item.quantity}
@@ -85,7 +100,9 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
                       size="sm"
                       disabled={disabled}
                       onClick={() => incrementItem(item.mealId)}
-                      aria-label={`Increase quantity of ${item.name}`}
+                      aria-label={formatTemplate(t.cart.increaseQtyAria, {
+                        name: item.name,
+                      })}
                       className="h-11 w-11 min-h-[44px] px-0 text-ink-900 hover:bg-sandalwood-100"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
@@ -96,11 +113,13 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
                     type="button"
                     disabled={disabled}
                     onClick={() => removeItem(item.mealId)}
-                    aria-label={`Remove ${item.name} from cart`}
+                    aria-label={formatTemplate(t.cart.removeAria, {
+                      name: item.name,
+                    })}
                     className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-kumkum-700 hover:bg-kumkum-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Remove</span>
+                    <span>{t.cart.remove}</span>
                   </button>
                 </div>
               </li>
@@ -108,7 +127,9 @@ export function CartSummary({ disabled = false }: CartSummaryProps) {
           </ul>
 
           <div className="flex items-baseline justify-between border-t border-sandalwood-200 pt-3">
-            <span className="text-sm font-semibold text-ink-700">Order Total</span>
+            <span className="text-sm font-semibold text-ink-700">
+              {t.cart.orderTotal}
+            </span>
             <span
               data-testid="cart-grand-total"
               className="font-display text-xl font-bold tabular-nums text-maroon-800"

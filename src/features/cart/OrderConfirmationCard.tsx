@@ -1,5 +1,6 @@
-import { CheckCircle2, MapPin, CalendarDays, ReceiptText } from 'lucide-react';
+import { CalendarDays, CheckCircle2, MapPin, ReceiptText } from 'lucide-react';
 import { Button } from '../../components/ui';
+import { useLanguage } from '../../i18n';
 import type { Order } from '../../types';
 import { formatInr } from '../../utils/currency';
 import { formatDisplayDate } from '../../utils/date';
@@ -13,6 +14,8 @@ export function OrderConfirmationCard({
   order,
   onPlaceAnotherOrder,
 }: OrderConfirmationCardProps) {
+  const { t } = useLanguage();
+
   return (
     <section
       aria-labelledby="order-confirmation-heading"
@@ -25,17 +28,16 @@ export function OrderConfirmationCard({
           <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
         </span>
         <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-leaf-700">
-          Booking Confirmed
+          {t.confirmation.eyebrow}
         </p>
         <h2
           id="order-confirmation-heading"
           className="mt-1 font-display text-2xl font-bold text-ink-900 sm:text-3xl"
         >
-          Meal Coupons Reserved
+          {t.confirmation.title}
         </h2>
         <p className="mt-2 max-w-md text-sm text-ink-600">
-          Please show your order number at the Annadana dining hall counter on the date of
-          your meals.
+          {t.confirmation.subtitle}
         </p>
       </div>
 
@@ -43,7 +45,7 @@ export function OrderConfirmationCard({
         <div>
           <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-600">
             <ReceiptText className="h-3.5 w-3.5 text-maroon-700" aria-hidden="true" />
-            <span>Order Number</span>
+            <span>{t.confirmation.orderNumber}</span>
           </dt>
           <dd className="mt-1 font-display text-xl font-bold tabular-nums text-maroon-800">
             {order.orderNumber}
@@ -53,7 +55,7 @@ export function OrderConfirmationCard({
         <div>
           <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-600">
             <CalendarDays className="h-3.5 w-3.5 text-maroon-700" aria-hidden="true" />
-            <span>Date of Meals</span>
+            <span>{t.confirmation.mealDate}</span>
           </dt>
           <dd className="mt-1 text-base font-semibold text-ink-900">
             {formatDisplayDate(order.mealDate)}
@@ -63,7 +65,7 @@ export function OrderConfirmationCard({
         <div className="sm:col-span-2">
           <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-600">
             <MapPin className="h-3.5 w-3.5 text-maroon-700" aria-hidden="true" />
-            <span>Dining Hall</span>
+            <span>{t.confirmation.diningHall}</span>
           </dt>
           <dd className="mt-1 text-base font-semibold text-ink-900">
             {order.diningHallName}
@@ -73,7 +75,9 @@ export function OrderConfirmationCard({
       </dl>
 
       <div className="mt-5 rounded-xl border border-sandalwood-200 bg-surface p-4">
-        <h3 className="text-sm font-bold text-ink-900">Order Summary</h3>
+        <h3 className="text-sm font-bold text-ink-900">
+          {t.confirmation.summaryHeading}
+        </h3>
         <ul className="mt-3 divide-y divide-sandalwood-200/70 text-sm">
           {order.items.map((item) => (
             <li key={item.mealId} className="flex items-baseline justify-between gap-3 py-2">
@@ -87,7 +91,9 @@ export function OrderConfirmationCard({
           ))}
         </ul>
         <div className="mt-2 flex items-baseline justify-between border-t border-sandalwood-200 pt-3">
-          <span className="text-sm font-semibold text-ink-700">Total Paid</span>
+          <span className="text-sm font-semibold text-ink-700">
+            {t.confirmation.totalPaid}
+          </span>
           <span
             data-testid="confirmed-order-total"
             className="font-display text-xl font-bold tabular-nums text-maroon-800"
@@ -99,7 +105,7 @@ export function OrderConfirmationCard({
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Button variant="primary" size="lg" onClick={onPlaceAnotherOrder}>
-          Place Another Order
+          {t.confirmation.placeAnotherOrder}
         </Button>
       </div>
     </section>

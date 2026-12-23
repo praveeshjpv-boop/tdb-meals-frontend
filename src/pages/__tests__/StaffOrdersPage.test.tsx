@@ -3,14 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import * as mockApi from '../../api/mockApi';
+import { LanguageProvider } from '../../i18n';
 import { StaffOrdersPage } from '../StaffOrdersPage';
 
 function renderStaffOrdersPage(initialEntry = '/staff/orders') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/staff/orders" element={<StaffOrdersPage />} />
-      </Routes>
+      <LanguageProvider>
+        <Routes>
+          <Route path="/staff/orders" element={<StaffOrdersPage />} />
+        </Routes>
+      </LanguageProvider>
     </MemoryRouter>,
   );
 }

@@ -46,8 +46,24 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Lora"', 'Georgia', 'Cambria', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: [
+          '"Lora"',
+          '"Noto Sans Malayalam"',
+          '"Noto Sans Tamil"',
+          '"Noto Sans Devanagari"',
+          'Georgia',
+          'Cambria',
+          'serif',
+        ],
+        sans: [
+          '"Plus Jakarta Sans"',
+          '"Noto Sans Malayalam"',
+          '"Noto Sans Tamil"',
+          '"Noto Sans Devanagari"',
+          'system-ui',
+          '-apple-system',
+          'sans-serif',
+        ],
       },
       boxShadow: {
         card: '0 1px 2px rgba(36, 28, 24, 0.05), 0 4px 12px rgba(36, 28, 24, 0.04)',

@@ -1,6 +1,7 @@
 import { Clock, Plus } from 'lucide-react';
-import type { Meal } from '../../types';
 import { Badge, Button } from '../../components/ui';
+import { formatTemplate, useLanguage } from '../../i18n';
+import type { Meal } from '../../types';
 import { formatInr } from '../../utils/currency';
 
 interface MealCardProps {
@@ -10,6 +11,7 @@ interface MealCardProps {
 }
 
 export function MealCard({ meal, quantityInCart = 0, onAddToCart }: MealCardProps) {
+  const { t } = useLanguage();
   const isAvailable = meal.active;
 
   return (
@@ -22,11 +24,15 @@ export function MealCard({ meal, quantityInCart = 0, onAddToCart }: MealCardProp
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant={isAvailable ? 'gold' : 'muted'}>{meal.category}</Badge>
+          <Badge variant={isAvailable ? 'gold' : 'muted'}>
+            {t.categories[meal.category]}
+          </Badge>
           {!isAvailable ? (
-            <Badge variant="muted">Unavailable</Badge>
+            <Badge variant="muted">{t.orderPage.unavailable}</Badge>
           ) : quantityInCart > 0 ? (
-            <Badge variant="maroon">{quantityInCart} in cart</Badge>
+            <Badge variant="maroon">
+              {formatTemplate(t.orderPage.inCartBadge, { count: quantityInCart })}
+            </Badge>
           ) : null}
         </div>
 
@@ -43,7 +49,7 @@ export function MealCard({ meal, quantityInCart = 0, onAddToCart }: MealCardProp
         </p>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-sandalwood-200/70 pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-sandalwood-200/70 pt-4">
         <span className="text-lg font-bold tabular-nums text-maroon-800">
           {formatInr(meal.priceInr)}
         </span>
@@ -52,10 +58,14 @@ export function MealCard({ meal, quantityInCart = 0, onAddToCart }: MealCardProp
           size="sm"
           disabled={!isAvailable}
           onClick={() => onAddToCart?.(meal)}
-          aria-label={isAvailable ? `Add ${meal.name} to cart` : `${meal.name} unavailable`}
+          aria-label={
+            isAvailable
+              ? formatTemplate(t.orderPage.addMealAria, { name: meal.name })
+              : formatTemplate(t.orderPage.unavailableAria, { name: meal.name })
+          }
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>{isAvailable ? 'Add to Cart' : 'Unavailable'}</span>
+          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{isAvailable ? t.orderPage.addToCart : t.orderPage.unavailable}</span>
         </Button>
       </div>
     </article>

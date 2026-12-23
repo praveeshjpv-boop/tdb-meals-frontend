@@ -1,4 +1,5 @@
 import { Badge, Button } from '../../components/ui';
+import { formatTemplate, useLanguage } from '../../i18n';
 import type { Order } from '../../types';
 import { formatInr } from '../../utils/currency';
 import { formatDisplayDate } from '../../utils/date';
@@ -13,6 +14,8 @@ function summarizeMeals(order: Order): string {
 }
 
 export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
+  const { t } = useLanguage();
+
   return (
     <>
       {/* Mobile stacked cards (< md) */}
@@ -22,7 +25,7 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
             key={order.id}
             className="rounded-2xl border border-sandalwood-200 bg-surface p-4 shadow-card"
           >
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-display text-base font-bold text-ink-900">
                   {order.pilgrimName}
@@ -32,23 +35,23 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
                 </p>
               </div>
               <Badge variant={order.status === 'CONFIRMED' ? 'leaf' : 'kumkum'}>
-                {order.status}
+                {t.statuses[order.status]}
               </Badge>
             </div>
 
             <dl className="mt-3 space-y-1.5 border-t border-sandalwood-200/70 pt-3 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-600">Phone</dt>
+                <dt className="text-ink-600">{t.staff.mobilePhone}</dt>
                 <dd className="font-medium tabular-nums text-ink-900">{order.phone}</dd>
               </div>
               <div>
                 <dt className="text-xs font-medium uppercase tracking-wide text-ink-600">
-                  Meals
+                  {t.staff.mobileMeals}
                 </dt>
                 <dd className="text-ink-800">{summarizeMeals(order)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-3 pt-1">
-                <dt className="font-semibold text-ink-700">Total</dt>
+                <dt className="font-semibold text-ink-700">{t.staff.mobileTotal}</dt>
                 <dd className="font-display text-lg font-bold tabular-nums text-maroon-800">
                   {formatInr(order.totalAmountInr)}
                 </dd>
@@ -62,10 +65,13 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
                   size="sm"
                   fullWidth
                   onClick={() => onRequestCancel(order)}
-                  aria-label={`Cancel order ${order.orderNumber} for ${order.pilgrimName}`}
+                  aria-label={formatTemplate(t.staff.cancelOrderAria, {
+                    orderNumber: order.orderNumber,
+                    pilgrimName: order.pilgrimName,
+                  })}
                   className="border-kumkum-200 text-kumkum-700 hover:bg-kumkum-50"
                 >
-                  Cancel Order
+                  {t.staff.cancelOrder}
                 </Button>
               </div>
             )}
@@ -79,25 +85,25 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
           <thead>
             <tr className="border-b border-sandalwood-200 bg-sandalwood-100/70 text-xs font-semibold uppercase tracking-wider text-ink-700">
               <th scope="col" className="px-4 py-3">
-                Order Date
+                {t.staff.tableDate}
               </th>
               <th scope="col" className="px-4 py-3">
-                Pilgrim
+                {t.staff.tablePilgrim}
               </th>
               <th scope="col" className="px-4 py-3">
-                Phone
+                {t.staff.tablePhone}
               </th>
               <th scope="col" className="px-4 py-3">
-                Meal Types
+                {t.staff.tableMeals}
               </th>
               <th scope="col" className="px-4 py-3 text-right">
-                Total
+                {t.staff.tableTotal}
               </th>
               <th scope="col" className="px-4 py-3">
-                Status
+                {t.staff.tableStatus}
               </th>
               <th scope="col" className="px-4 py-3 text-right">
-                Action
+                {t.staff.tableAction}
               </th>
             </tr>
           </thead>
@@ -127,7 +133,7 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 align-top">
                   <Badge variant={order.status === 'CONFIRMED' ? 'leaf' : 'kumkum'}>
-                    {order.status}
+                    {t.statuses[order.status]}
                   </Badge>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right align-top">
@@ -136,10 +142,13 @@ export function OrdersList({ orders, onRequestCancel }: OrdersListProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => onRequestCancel(order)}
-                      aria-label={`Cancel order ${order.orderNumber} for ${order.pilgrimName}`}
+                      aria-label={formatTemplate(t.staff.cancelOrderAria, {
+                        orderNumber: order.orderNumber,
+                        pilgrimName: order.pilgrimName,
+                      })}
                       className="border-kumkum-200 text-kumkum-700 hover:bg-kumkum-50"
                     >
-                      Cancel
+                      {t.staff.cancel}
                     </Button>
                   ) : (
                     <span className="text-xs text-ink-500">—</span>

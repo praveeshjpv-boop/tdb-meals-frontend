@@ -1,3 +1,4 @@
+import type { ValidationErrorKey } from '../i18n';
 import { isPastDateIst } from './date';
 
 export interface OrderFormValues {
@@ -7,7 +8,7 @@ export interface OrderFormValues {
   mealDate: string;
 }
 
-export type OrderFormErrors = Partial<Record<keyof OrderFormValues, string>>;
+export type OrderFormErrors = Partial<Record<keyof OrderFormValues, ValidationErrorKey>>;
 
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
@@ -16,26 +17,26 @@ export function validateOrderForm(values: OrderFormValues): OrderFormErrors {
 
   const trimmedName = values.pilgrimName.trim();
   if (!trimmedName) {
-    errors.pilgrimName = 'Please enter the pilgrim name.';
+    errors.pilgrimName = 'requiredName';
   } else if (trimmedName.length < 2) {
-    errors.pilgrimName = 'Name must be at least 2 characters.';
+    errors.pilgrimName = 'minName';
   }
 
   const normalizedPhone = values.phone.trim();
   if (!normalizedPhone) {
-    errors.phone = 'Please enter a 10-digit mobile number.';
+    errors.phone = 'requiredPhone';
   } else if (!INDIAN_MOBILE_REGEX.test(normalizedPhone)) {
-    errors.phone = 'Enter a valid 10-digit Indian mobile number starting with 6–9.';
+    errors.phone = 'invalidPhone';
   }
 
   if (!values.diningHallId) {
-    errors.diningHallId = 'Please select a dining hall.';
+    errors.diningHallId = 'requiredHall';
   }
 
   if (!values.mealDate) {
-    errors.mealDate = 'Please select the date of meals.';
+    errors.mealDate = 'requiredDate';
   } else if (isPastDateIst(values.mealDate)) {
-    errors.mealDate = 'Date of meals cannot be in the past (IST).';
+    errors.mealDate = 'pastDate';
   }
 
   return errors;

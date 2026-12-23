@@ -4,15 +4,18 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import * as mockApi from '../../api/mockApi';
 import { CART_STORAGE_KEY, CartProvider } from '../../features/cart/CartContext';
+import { LanguageProvider } from '../../i18n';
 import { addDaysToIsoDate, getTodayIst } from '../../utils/date';
 import { OrderPage } from '../OrderPage';
 
 function renderOrderPage() {
   return render(
     <MemoryRouter>
-      <CartProvider>
-        <OrderPage />
-      </CartProvider>
+      <LanguageProvider>
+        <CartProvider>
+          <OrderPage />
+        </CartProvider>
+      </LanguageProvider>
     </MemoryRouter>,
   );
 }
