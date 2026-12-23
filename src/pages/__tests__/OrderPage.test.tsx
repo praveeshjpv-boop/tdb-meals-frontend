@@ -3,12 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import * as mockApi from '../../api/mockApi';
+import { CartProvider } from '../../features/cart/CartContext';
 import { OrderPage } from '../OrderPage';
 
 function renderOrderPage() {
   return render(
     <MemoryRouter>
-      <OrderPage />
+      <CartProvider>
+        <OrderPage />
+      </CartProvider>
     </MemoryRouter>,
   );
 }

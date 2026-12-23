@@ -13,6 +13,7 @@ interface MealsListProps {
   onRetry: () => void;
   onClearSearch: () => void;
   onAddToCart?: (meal: Meal) => void;
+  getItemQuantity?: (mealId: string) => number;
 }
 
 export function MealsList({
@@ -24,6 +25,7 @@ export function MealsList({
   onRetry,
   onClearSearch,
   onAddToCart,
+  getItemQuantity,
 }: MealsListProps) {
   if (isLoading) {
     return <MealsSkeleton />;
@@ -74,9 +76,14 @@ export function MealsList({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {meals.map((meal) => (
-        <MealCard key={meal.id} meal={meal} onAddToCart={onAddToCart} />
+        <MealCard
+          key={meal.id}
+          meal={meal}
+          quantityInCart={getItemQuantity?.(meal.id) ?? 0}
+          onAddToCart={onAddToCart}
+        />
       ))}
     </div>
   );
