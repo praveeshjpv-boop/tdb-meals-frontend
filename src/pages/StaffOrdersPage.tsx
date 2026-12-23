@@ -7,6 +7,7 @@ import { OrdersFilters } from '../features/staff/OrdersFilters';
 import { OrdersList } from '../features/staff/OrdersList';
 import { Pagination } from '../features/staff/Pagination';
 import { useStaffOrders } from '../features/staff/useStaffOrders';
+import { formatTemplate, useLanguage } from '../i18n';
 import type { Order, OrderStatus } from '../types';
 
 const PAGE_SIZE = 10;
@@ -22,6 +23,7 @@ function parsePageParam(value: string | null): number {
 }
 
 export function StaffOrdersPage() {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const date = searchParams.get('date') ?? '';
@@ -34,7 +36,10 @@ export function StaffOrdersPage() {
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [cancelledOrder, setCancelledOrder] = useState<{
+    orderNumber: string;
+    pilgrimName: string;
+  } | null>(null);
 
   const updateParams = useCallback(
     (updates: {
@@ -108,17 +113,18 @@ export function StaffOrdersPage() {
     if (!orderToCancel) return;
     setIsCancelling(true);
     setCancelError(null);
-    setSuccessMessage(null);
+    setCancelledOrder(null);
 
     try {
       const updated = await cancelOrderInPlace(orderToCancel.id);
-      setSuccessMessage(
-        `Order ${updated.orderNumber} for ${updated.pilgrimName} has been cancelled.`,
-      );
+      setCancelledOrder({
+        orderNumber: updated.orderNumber,
+        pilgrimName: updated.pilgrimName,
+      });
       setOrderToCancel(null);
     } catch (err: unknown) {
       setCancelError(
-        err instanceof Error ? err.message : 'Unable to cancel order. Please try again.',
+        err instanceof Error ? err.message : t.staff.ordersErrorTitle,
       );
     } finally {
       setIsCancelling(false);
@@ -129,15 +135,12 @@ export function StaffOrdersPage() {
     <div className="space-y-6">
       <section className="space-y-1.5">
         <p className="text-xs font-semibold uppercase tracking-widest text-gold-700">
-          Annadana Counter Console
+          {t.staff.eyebrow}
         </p>
         <h1 className="font-display text-2xl font-bold leading-tight text-ink-900 sm:text-3xl">
-          Staff Orders List
+          {t.staff.title}
         </h1>
-        <p className="max-w-2xl text-sm text-ink-600">
-          Filter orders by meal date, status, or pilgrim phone number. Filters and page
-          position persist in the URL.
-        </p>
+        <p className="max-w-2xl text-sm text-ink-600">{t.staff.subtitle}</p>
       </section>
 
       <OrdersFilters
@@ -151,32 +154,35 @@ export function StaffOrdersPage() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      {successMessage && <Alert variant="success" message={successMessage} />}
+      {cancelledOrder && (
+        <Alert
+          variant="success"
+          message={formatTemplate(t.staff.cancelledSuccess, cancelledOrder)}
+        />
+      )}
 
       {error ? (
         <Alert
           variant="error"
-          title="Could not load orders"
+          title={t.staff.ordersErrorTitle}
           message={error}
           onRetry={retry}
         />
       ) : isLoading && !data ? (
         <div className="rounded-2xl border border-sandalwood-200 bg-surface p-10 text-center shadow-card">
-          <Spinner label="Loading orders…" />
+          <Spinner label={t.staff.loadingOrders} />
         </div>
       ) : !data || data.items.length === 0 ? (
         <div className="rounded-2xl border border-sandalwood-200 bg-surface p-8 text-center shadow-card">
           <ClipboardList className="mx-auto h-8 w-8 text-gold-700" aria-hidden="true" />
           <p className="mt-3 font-display text-lg font-semibold text-ink-900">
-            No matching orders found
+            {t.staff.emptyTitle}
           </p>
-          <p className="mt-1 text-sm text-ink-600">
-            Try adjusting or resetting your filters to view more orders.
-          </p>
+          <p className="mt-1 text-sm text-ink-600">{t.staff.emptySubtitle}</p>
           {hasActiveFilters && (
             <div className="mt-4">
               <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                Reset filters
+                {t.staff.resetFilters}
               </Button>
             </div>
           )}

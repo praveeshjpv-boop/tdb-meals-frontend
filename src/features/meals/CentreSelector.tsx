@@ -1,5 +1,6 @@
-import type { Centre } from '../../types';
 import { Select } from '../../components/ui';
+import { useLanguage } from '../../i18n';
+import type { Centre } from '../../types';
 
 interface CentreSelectorProps {
   centres: Centre[];
@@ -14,16 +15,18 @@ export function CentreSelector({
   onChange,
   disabled = false,
 }: CentreSelectorProps) {
+  const { t } = useLanguage();
+
   return (
     <Select
       id="centre-selector"
-      label="Pilgrim Centre"
+      label={t.orderPage.centreLabel}
       value={selectedCentreId}
       onChange={(event) => onChange(event.target.value)}
       disabled={disabled || centres.length === 0}
     >
       {centres.length === 0 ? (
-        <option value="">Loading centres…</option>
+        <option value="">{t.orderPage.loadingCentres}</option>
       ) : (
         centres.map((centre) => (
           <option key={centre.id} value={centre.id}>

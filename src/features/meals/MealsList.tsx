@@ -1,6 +1,7 @@
 import { Utensils } from 'lucide-react';
-import type { Meal } from '../../types';
 import { Alert, Button } from '../../components/ui';
+import { formatTemplate, useLanguage } from '../../i18n';
+import type { Meal } from '../../types';
 import { MealCard } from './MealCard';
 import { MealsSkeleton } from './MealsSkeleton';
 
@@ -27,6 +28,8 @@ export function MealsList({
   onAddToCart,
   getItemQuantity,
 }: MealsListProps) {
+  const { t } = useLanguage();
+
   if (isLoading) {
     return <MealsSkeleton />;
   }
@@ -35,7 +38,7 @@ export function MealsList({
     return (
       <Alert
         variant="error"
-        title="Could not load meals"
+        title={t.orderPage.mealsErrorTitle}
         message={error}
         onRetry={onRetry}
       />
@@ -47,11 +50,9 @@ export function MealsList({
       <div className="rounded-2xl border border-sandalwood-200 bg-surface p-8 text-center">
         <Utensils className="mx-auto h-8 w-8 text-gold-700" aria-hidden="true" />
         <p className="mt-3 font-display text-lg font-semibold text-ink-900">
-          No meals listed for this centre
+          {t.orderPage.emptyCentreTitle}
         </p>
-        <p className="mt-1 text-sm text-ink-600">
-          Please select another pilgrim centre or try again later.
-        </p>
+        <p className="mt-1 text-sm text-ink-600">{t.orderPage.emptyCentreBody}</p>
       </div>
     );
   }
@@ -61,14 +62,12 @@ export function MealsList({
       <div className="rounded-2xl border border-sandalwood-200 bg-surface p-8 text-center">
         <Utensils className="mx-auto h-8 w-8 text-gold-700" aria-hidden="true" />
         <p className="mt-3 font-display text-lg font-semibold text-ink-900">
-          No meals match &ldquo;{searchQuery.trim()}&rdquo;
+          {formatTemplate(t.orderPage.emptySearchTitle, { query: searchQuery.trim() })}
         </p>
-        <p className="mt-1 text-sm text-ink-600">
-          Try a different keyword or clear the search filter to browse all meals.
-        </p>
+        <p className="mt-1 text-sm text-ink-600">{t.orderPage.emptySearchBody}</p>
         <div className="mt-4">
           <Button variant="outline" size="sm" onClick={onClearSearch}>
-            Clear search
+            {t.orderPage.clearSearchButton}
           </Button>
         </div>
       </div>

@@ -1,10 +1,14 @@
+import { useLanguage } from '../../i18n';
+
 export function MealsSkeleton() {
+  const { t } = useLanguage();
+
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading meals"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      aria-label={t.orderPage.loadingMealsAria}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       {[0, 1, 2, 3, 4, 5].map((index) => (
         <div

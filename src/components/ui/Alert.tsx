@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info, RotateCw } from 'lucide-react';
+import { useLanguage } from '../../i18n';
 import { Button } from './Button';
 
 export type AlertVariant = 'error' | 'success' | 'info' | 'warning';
@@ -25,9 +26,11 @@ export function Alert({
   title,
   message,
   onRetry,
-  retryLabel = 'Retry',
+  retryLabel,
   className = '',
 }: AlertProps) {
+  const { t } = useLanguage();
+  const effectiveRetryLabel = retryLabel ?? t.common.retry;
   const Icon =
     variant === 'error'
       ? AlertCircle
@@ -56,7 +59,7 @@ export function Alert({
           className="shrink-0 self-start sm:self-center"
         >
           <RotateCw className="h-4 w-4" aria-hidden="true" />
-          {retryLabel}
+          {effectiveRetryLabel}
         </Button>
       )}
     </div>

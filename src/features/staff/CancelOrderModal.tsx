@@ -1,4 +1,5 @@
 import { Alert, Button, Modal } from '../../components/ui';
+import { formatTemplate, useLanguage } from '../../i18n';
 import type { Order } from '../../types';
 import { formatInr } from '../../utils/currency';
 
@@ -17,19 +18,21 @@ export function CancelOrderModal({
   onClose,
   onConfirm,
 }: CancelOrderModalProps) {
+  const { t } = useLanguage();
+
   return (
     <Modal
       isOpen={Boolean(order)}
       onClose={isCancelling ? () => {} : onClose}
-      title="Cancel this order?"
-      description="This action marks the meal coupon order as CANCELLED."
+      title={t.staff.cancelModalTitle}
+      description={t.staff.cancelModalDescription}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={isCancelling}>
-            Keep Order
+            {t.staff.keepOrder}
           </Button>
           <Button variant="danger" onClick={onConfirm} disabled={isCancelling}>
-            {isCancelling ? 'Cancelling…' : 'Confirm Cancel'}
+            {isCancelling ? t.staff.cancelling : t.staff.confirmCancel}
           </Button>
         </>
       }
@@ -37,9 +40,11 @@ export function CancelOrderModal({
       {order && (
         <div className="space-y-3">
           <p>
-            Are you sure you want to cancel order{' '}
-            <strong className="tabular-nums">{order.orderNumber}</strong> for{' '}
-            <strong>{order.pilgrimName}</strong> ({formatInr(order.totalAmountInr)})?
+            {formatTemplate(t.staff.cancelModalBody, {
+              orderNumber: order.orderNumber,
+              pilgrimName: order.pilgrimName,
+              amount: formatInr(order.totalAmountInr),
+            })}
           </p>
           {error && <Alert variant="error" message={error} />}
         </div>
