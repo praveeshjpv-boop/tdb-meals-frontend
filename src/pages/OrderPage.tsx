@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
+import { createOrder } from '../api/mockApi';
 import { Alert, Button, Input, Modal, Spinner } from '../components/ui';
 import { useCart } from '../features/cart/CartContext';
 import { CartSummary } from '../features/cart/CartSummary';
+import { OrderConfirmationCard } from '../features/cart/OrderConfirmationCard';
 import { OrderForm } from '../features/cart/OrderForm';
 import { useDiningHalls } from '../features/cart/useDiningHalls';
 import { CentreSelector } from '../features/meals/CentreSelector';
 import { MealsList } from '../features/meals/MealsList';
 import { useCentres } from '../features/meals/useCentres';
 import { useMeals } from '../features/meals/useMeals';
+import type { Order } from '../types';
+import type { OrderFormValues } from '../utils/validation';
 
 export function OrderPage() {
   const { centres, isLoading: centresLoading, error: centresError, retry: retryCentres } =
@@ -18,6 +22,11 @@ export function OrderPage() {
   const [selectedCentreId, setSelectedCentreId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingCentreId, setPendingCentreId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [formResetKey, setFormResetKey] = useState(0);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (selectedCentreId || centres.length === 0) return;
@@ -62,11 +71,63 @@ export function OrderPage() {
     clearCart();
     setSelectedCentreId(pendingCentreId);
     setSearchQuery('');
+    setSubmitError(null);
     setPendingCentreId(null);
+  };
+
+  const handleOrderSubmit = async (values: OrderFormValues) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const order = await createOrder({
+        centreId: selectedCentreId,
+        diningHallId: values.diningHallId,
+        pilgrimName: values.pilgrimName,
+        phone: values.phone,
+        mealDate: values.mealDate,
+        items: cartItems.map((item) => ({
+          mealId: item.mealId,
+          name: item.name,
+          priceInr: item.priceInr,
+          quantity: item.quantity,
+        })),
+      });
+
+      clearCart();
+      setConfirmedOrder(order);
+      setFormResetKey((prev) => prev + 1);
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Could not confirm your order. Please try again.',
+      );
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  const handlePlaceAnotherOrder = () => {
+    setConfirmedOrder(null);
+    setSubmitError(null);
+    setSearchQuery('');
   };
 
   const pendingCentreName =
     centres.find((centre) => centre.id === pendingCentreId)?.name ?? 'the selected centre';
+
+  if (confirmedOrder) {
+    return (
+      <OrderConfirmationCard
+        order={confirmedOrder}
+        onPlaceAnotherOrder={handlePlaceAnotherOrder}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -103,6 +164,7 @@ export function OrderPage() {
               centres={centres}
               selectedCentreId={selectedCentreId}
               onChange={handleCentreChange}
+              disabled={isSubmitting}
             />
 
             <div className="relative">
@@ -170,13 +232,17 @@ export function OrderPage() {
         </section>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
-          <CartSummary />
+          <CartSummary disabled={isSubmitting} />
           <OrderForm
+            key={formResetKey}
             diningHalls={diningHalls}
             hallsLoading={hallsLoading}
             hallsError={hallsError}
             onRetryHalls={retryHalls}
             hasCartItems={cartItems.length > 0}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
+            onValidatedSubmit={handleOrderSubmit}
           />
         </aside>
       </div>
