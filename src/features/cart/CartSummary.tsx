@@ -64,7 +64,7 @@ export function CartSummary() {
                       size="sm"
                       onClick={() => decrementItem(item.mealId)}
                       aria-label={`Decrease quantity of ${item.name}`}
-                      className="h-9 w-9 min-h-[36px] px-0 text-ink-900 hover:bg-sandalwood-100"
+                      className="h-11 w-11 min-h-[44px] px-0 text-ink-900 hover:bg-sandalwood-100"
                     >
                       <Minus className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -79,7 +79,7 @@ export function CartSummary() {
                       size="sm"
                       onClick={() => incrementItem(item.mealId)}
                       aria-label={`Increase quantity of ${item.name}`}
-                      className="h-9 w-9 min-h-[36px] px-0 text-ink-900 hover:bg-sandalwood-100"
+                      className="h-11 w-11 min-h-[44px] px-0 text-ink-900 hover:bg-sandalwood-100"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                     </Button>
@@ -89,7 +89,7 @@ export function CartSummary() {
                     type="button"
                     onClick={() => removeItem(item.mealId)}
                     aria-label={`Remove ${item.name} from cart`}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-kumkum-700 hover:bg-kumkum-50"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-kumkum-700 hover:bg-kumkum-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Remove</span>
